@@ -25,6 +25,8 @@ Di detail tersedia dropdown status rak dan tombol baca. Bila status buku `Telah 
 
 ## Rak Saya
 
+Pada dashboard anggota, kartu bacaan terakhir memakai tombol **Lanjutkan** untuk buku yang masih berjalan. Bila buku berstatus `Telah dibaca` atau progresnya sudah 100%, tombolnya berubah menjadi **Baca ulang** dan pembaca dibuka dari halaman pertama.
+
 Empat tab/status: Akan dibaca, Sedang dibaca, Telah dibaca, Tidak Tertarik. Tiap baris menampilkan progres `halaman saat ini / total halaman` dan dropdown status. Mengubah status langsung disimpan. Buku bisa dihapus dari rak dengan konfirmasi.
 
 Persentase selalu dihitung dari halaman terakhir yang dibaca. Status hanya label dan tidak mengubah progres, kecuali label **Telah dibaca**: memilihnya memaksa halaman terakhir ke jumlah halaman buku sehingga persentase menjadi 100%. Memilih status lain tidak menurunkan progres yang sudah tercapai. Sistem tetap mengisi `Sedang dibaca` saat buku pertama kali dibaca dan belum punya status, serta menandai `Telah dibaca` otomatis saat halaman terakhir tercapai untuk status yang diisi sistem.
@@ -54,7 +56,11 @@ Satu halaman dengan tiga tab:
 
 ### Kelola Pengguna
 
-Tambah/ubah akun (email, nama lengkap, role, password) dan aktifkan/nonaktifkan. Tidak ada tombol hapus akun.
+Tambah/ubah akun (email, nama lengkap, role) dan aktifkan/nonaktifkan. Tidak ada tombol hapus akun. Saat menambah, kolom password wajib diisi dan ikon matanya dapat menampilkan isi password. Saat mengubah akun, kolom password tidak ditampilkan — tombol **Reset Password** berwarna merah menggantikannya; setelah konfirmasi, password sementara acak ditampilkan sekali kepada admin.
+
+### Profil Saya (self edit)
+
+Klik avatar ungu terang di kanan header (hanya tersedia setelah login, berlaku untuk admin dan anggota) untuk membuka dialog **Profil Saya**. Di sini pengguna dapat mengubah nama lengkap dan email, serta mengubah password dengan memasukkan password lama, password baru, dan konfirmasinya. Setiap kolom password memiliki ikon mata untuk melihat isinya. Role tidak dapat diubah dari halaman ini.
 
 ## Tips
 

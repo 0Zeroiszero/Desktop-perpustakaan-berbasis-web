@@ -16,6 +16,8 @@ Test yang dijalankan surefire:
 | `ReadingRuleTest` | status hanya label; `Telah dibaca` memaksa halaman terakhir ke 100%; status lain tidak mengubah progres; cover otomatis dibuat |
 | `ProfileLookupTest` | tombol `!` membaca profil penulis/penerbit/genre tanpa error query |
 | `ProfileController` | isi popup profil diuji melalui `UiSmokeTest` |
+| `ProfileUpdateTest` | edit profil diri (nama, email, password dengan password lama) dan reset password admin menghasilkan password acak; akun seed tidak diubah |
+| `UiSmokeTest` | tombol reset katalog terhubung ke handler, avatar profil ada, tombol reset password hanya muncul saat edit, dan ikon mata menampilkan/menyembunyikan password |
 
 `UiScreenshotTest` tetap dikecualikan dari surefire; ia hanya alat bantu visual manual.
 

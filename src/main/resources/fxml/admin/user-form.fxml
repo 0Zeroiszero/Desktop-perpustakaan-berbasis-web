@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.PasswordField?>
@@ -52,12 +53,22 @@
             </HBox>
             <ComboBox fx:id="roleCombo" styleClass="combo-box" maxWidth="Infinity"/>
         </VBox>
-        <VBox spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
+        <VBox fx:id="passwordFieldBox" spacing="4" GridPane.columnIndex="1" GridPane.rowIndex="1">
             <HBox alignment="BASELINE_LEFT" spacing="3">
                 <Label text="Password" styleClass="field-label"/>
                 <Label fx:id="passwordRequiredMark" text="*" styleClass="required-star"/>
             </HBox>
-            <PasswordField fx:id="passwordField" styleClass="text-field" promptText="Minimal 8 karakter"/>
+            <HBox spacing="6" alignment="CENTER_LEFT">
+                <PasswordField fx:id="passwordField" styleClass="text-field" promptText="Minimal 8 karakter"
+                               HBox.hgrow="ALWAYS"/>
+                <TextField fx:id="visiblePasswordField" styleClass="text-field" promptText="Minimal 8 karakter"
+                           HBox.hgrow="ALWAYS" visible="false" managed="false"/>
+                <Button fx:id="togglePasswordButton" styleClass="btn-icon btn-ghost" focusTraversable="false"/>
+            </HBox>
         </VBox>
     </GridPane>
+    <HBox alignment="CENTER_RIGHT" spacing="8">
+        <Button fx:id="resetPasswordButton" text="Reset Password" styleClass="btn-danger btn-sm"
+                onAction="#handleResetPassword"/>
+    </HBox>
 </VBox>

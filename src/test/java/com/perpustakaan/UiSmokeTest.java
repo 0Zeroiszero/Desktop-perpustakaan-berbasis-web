@@ -2,6 +2,7 @@ package com.perpustakaan;
 
 import com.perpustakaan.config.AppContext;
 import com.perpustakaan.controller.admin.UserFormController;
+import com.perpustakaan.controller.shell.SelfProfileController;
 import com.perpustakaan.model.User;
 import com.perpustakaan.view.NavigationContext;
 import com.perpustakaan.view.RootNavigator;
@@ -36,6 +37,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -51,6 +53,7 @@ class UiSmokeTest {
             "/fxml/auth/login.fxml",
             "/fxml/auth/register.fxml",
             "/fxml/shell/main-shell.fxml",
+            "/fxml/shell/self-profile.fxml",
             "/fxml/admin/dashboard.fxml",
             "/fxml/admin/collection-management.fxml",
             "/fxml/admin/book-form.fxml",
@@ -111,7 +114,9 @@ class UiSmokeTest {
                     System.out.println("FXML OK " + path + " -> " + loaded.controller().getClass().getSimpleName());
                 }
 
-                verifyRequiredFieldStates(views, admin);
+                assertNotNull(views.get("/fxml/shell/main-shell.fxml").root().lookup("#avatarButton"),
+                "Tombol avatar profil tidak ditemukan di header");
+        verifyRequiredFieldStates(views, admin);
 
                 Parent detail = views.get("/fxml/catalog/book-detail.fxml").root();
                 assertNotNull(detail.lookup("#categoryLabel"));
@@ -266,6 +271,10 @@ class UiSmokeTest {
         UserFormController userController = (UserFormController) views.get("/fxml/admin/user-form.fxml").controller();
         userController.configure(null);
         assertTrue(userController.saveDisabledProperty().get(), "Simpan pengguna baru harus nonaktif saat kosong");
+        assertFalse(((Button) userForm.lookup("#resetPasswordButton")).isVisible(),
+                "Reset password tidak boleh muncul saat tambah pengguna");
+        assertTrue(((javafx.scene.layout.VBox) userForm.lookup("#passwordFieldBox")).isVisible(),
+                "Field password harus muncul saat tambah pengguna");
 
         setText(userForm, "#emailField", "pengguna@email.com");
         setText(userForm, "#displayNameField", "Pengguna Baru");
@@ -275,12 +284,51 @@ class UiSmokeTest {
         setText(userForm, "#passwordField", "password123");
         assertFalse(userController.saveDisabledProperty().get(), "Simpan pengguna baru harus aktif setelah lengkap");
 
+        Button togglePassword = (Button) userForm.lookup("#togglePasswordButton");
+        togglePassword.fire();
+        assertTrue(((TextField) userForm.lookup("#visiblePasswordField")).isVisible(),
+                "Ikon mata harus menampilkan password");
+        assertEquals("password123", ((TextField) userForm.lookup("#visiblePasswordField")).getText());
+        togglePassword.fire();
+        assertFalse(((TextField) userForm.lookup("#visiblePasswordField")).isVisible(),
+                "Ikon mata harus menyembunyikan password kembali");
+
         userController.configure(admin);
         assertFalse(userController.saveDisabledProperty().get(), "Edit pengguna dengan data lengkap harus aktif");
         assertFalse(((Label) userForm.lookup("#passwordRequiredMark")).isVisible(),
                 "Tanda wajib password harus disembunyikan saat edit");
+        assertTrue(((Button) userForm.lookup("#resetPasswordButton")).isVisible(),
+                "Reset password harus muncul saat edit pengguna");
+        assertFalse(((javafx.scene.layout.VBox) userForm.lookup("#passwordFieldBox")).isVisible(),
+                "Field password harus dihapus dari dialog edit pengguna");
+
         setText(userForm, "#emailField", "");
         assertTrue(userController.saveDisabledProperty().get(), "Simpan edit harus nonaktif jika email kosong");
+
+        Parent selfProfile = views.get("/fxml/shell/self-profile.fxml").root();
+        SelfProfileController selfController =
+                (SelfProfileController) views.get("/fxml/shell/self-profile.fxml").controller();
+        selfController.configure(admin);
+        for (String id : new String[]{"#toggleCurrentPasswordButton", "#toggleNewPasswordButton",
+                "#toggleConfirmPasswordButton"}) {
+            assertNotNull(selfProfile.lookup(id), "Ikon mata profil tidak ditemukan: " + id);
+        }
+        assertTrue(selfController.saveDisabledProperty().get() == false,
+                "Simpan profil harus aktif dengan data lengkap");
+        setText(selfProfile, "#emailField", "");
+        assertTrue(selfController.saveDisabledProperty().get(),
+                "Simpan profil harus nonaktif jika email kosong");
+        Parent catalogView = views.get("/fxml/catalog/catalog.fxml").root();
+        Button resetButton = (Button) catalogView.lookup("#resetButton");
+        assertNotNull(resetButton.getOnAction(), "Tombol reset katalog belum terhubung ke handler");
+        setText(catalogView, "#searchField", "buku uji");
+        @SuppressWarnings("unchecked")
+        ComboBox<String> sortCombo = (ComboBox<String>) catalogView.lookup("#sortCombo");
+        sortCombo.getSelectionModel().select(1);
+        resetButton.fire();
+        assertTrue(((TextField) catalogView.lookup("#searchField")).getText().isEmpty(),
+                "Reset harus mengosongkan pencarian");
+        assertEquals("Terbaru", sortCombo.getValue(), "Reset harus mengembalikan sortir ke Terbaru");
 
         System.out.println("VALIDATION OK: tombol simpan mengikuti kolom wajib dan tanda * konsisten.");
     }

@@ -17,3 +17,57 @@ database/db_pustaka.sql
 database/schema.sql
 database/migration-user-status-activity.sql
 
+# rea-video: instalasi lokal khusus proyek ini (jangan pernah di-commit)
+/.rea-video/
+/rea-video
+/.agents/skills/rea-video
+/.opencode/skills/rea-video
+
+# remotion-dev/skills: instalasi lokal khusus proyek ini (jangan pernah di-commit)
+/.remotion-skills/
+/.agents/skills/remotion-*
+/.opencode/skills/remotion-*
+
+# OpenMontage: repo + toolchain terisolasi (jangan pernah di-commit ke proyek ini)
+/OpenMontage/
+/OPENMONTAGE.md
+/openmontage-env.sh
+
+# Skill lokal tak terkait proyek Java/IntelliJ ini (threejs untuk produksi video)
+/.opencode/skills/threejs-*
+/.agents/skills/threejs-*
+
+# Skill humanizer lokal (tak terkait proyek Java; .minimax hanya symlink ke sini)
+/.agents/skills/humanizer/
+/.minimax/
+
+# Salinan asli di docs/; versi untuk README ada di public/ (lihat catatan bawah)
+/docs/Class Diagram Kelompok 5-drawio.png
+/docs/Daftar_Fitur_dan_Prosedur_Aplikasi.pdf
+
+# Konfigurasi agent lokal hasil setup skill
+/docs/agents/triage-labels.md
+
+# Materi video mentah/referensi produksi video di luar aplikasi (salinannya menjadi aset OpenMontage)
+/docs/video/
+/docs/*.mp4
+
+# WSL/Windows :Zone.Identifier — metadata ADS dari drvfs (mis. `foo.txt:Zone.Identifier`), bukan berkas asli
+*:Zone.Identifier
+
+# Rahasia lokal: kredensial DB lewat file .env atau override env DB_* — jangan pernah di-commit
+.env
+.env.*
+!.env.example
+
+# Artefak Java/IDE di luar target/
+*.class
+.classpath
+.project
+.settings/
+hs_err_pid*.log
+replay_pid*.log
+
+# Catatan: folder public/ di root sengaja ter-track oleh git (video, class diagram,
+# dan PDF untuk README). Jangan tambahkan public/ ke ignore.
+

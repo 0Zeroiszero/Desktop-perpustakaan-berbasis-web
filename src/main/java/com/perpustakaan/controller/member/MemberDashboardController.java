@@ -2,6 +2,7 @@ package com.perpustakaan.controller.member;
 
 import com.perpustakaan.controller.BaseController;
 import com.perpustakaan.model.BookListItem;
+import com.perpustakaan.model.ReadingStatus;
 import com.perpustakaan.model.ReadingStats;
 import com.perpustakaan.util.FormatUtil;
 import com.perpustakaan.util.ImageUtil;
@@ -15,6 +16,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -40,6 +42,7 @@ public class MemberDashboardController extends BaseController {
     @FXML private Button viewAllButton;
 
     private BookListItem lastRead;
+    private boolean lastReadFinished;
 
     @FXML
     private void initialize() {
@@ -82,6 +85,9 @@ public class MemberDashboardController extends BaseController {
             lastReadAuthor.setText("Tambahkan buku ke rak atau mulai membaca untuk melihat progres di sini.");
             lastReadProgressLabel.setText("0%");
             lastReadProgressBar.setProgress(0);
+            lastReadFinished = false;
+            continueButton.setText("Lanjutkan");
+            continueButton.setTooltip(new Tooltip("Lanjutkan membaca"));
             continueButton.setVisible(false);
             continueButton.setManaged(false);
             setCoverPlaceholder();
@@ -91,6 +97,9 @@ public class MemberDashboardController extends BaseController {
         lastReadAuthor.setText(lastRead.penulis() + "  •  " + lastRead.statusLabel());
         lastReadProgressLabel.setText(lastRead.progressInt() + "% dibaca  •  " + lastRead.halamanLabel());
         lastReadProgressBar.setProgress(lastRead.progressInt() / 100.0);
+        lastReadFinished = lastRead.status() == ReadingStatus.TELAH_DIBACA || lastRead.progressInt() >= 100;
+        continueButton.setText(lastReadFinished ? "Baca ulang" : "Lanjutkan");
+        continueButton.setTooltip(new Tooltip(lastReadFinished ? "Baca ulang dari awal" : "Lanjutkan membaca"));
         continueButton.setVisible(true);
         continueButton.setManaged(true);
         Image image = ImageUtil.loadCover(lastRead.coverPath(), 70, 96);
@@ -133,7 +142,7 @@ public class MemberDashboardController extends BaseController {
             return;
         }
         Ui.navigate(Route.READER,
-                NavigationContext.book(lastRead.idBook(), Route.MEMBER_DASHBOARD, false));
+                NavigationContext.book(lastRead.idBook(), Route.MEMBER_DASHBOARD, lastReadFinished));
     }
 
     @FXML

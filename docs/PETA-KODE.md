@@ -14,7 +14,7 @@ Tabel ini membantu mencari "di mana kode ini seharusnya ada". Baca [ALUR-APLIKAS
 | `util` | Fungsi bantu: async, tanggal/angka, gambar, paginasi teks | `Async.java`, `FormatUtil.java`, `ImageUtil.java`, `TextPaginator.java` |
 | `view` | Navigasi, host UI, toast, dialog, komponen tampilan | `Route.java`, `RootNavigator.java`, `Ui.java`, `FormDialogUtil.java`, `AutoCompleteTextField.java` |
 | `controller.auth` | Halaman login dan daftar akun | `LoginController.java`, `RegisterController.java` |
-| `controller.shell` | Kerangka aplikasi: sidebar, header, konten, toast, busy overlay | `MainShellController.java` |
+| `controller.shell` | Kerangka aplikasi: sidebar, header, konten, toast, busy overlay, form profil diri | `MainShellController.java`, `SelfProfileController.java` |
 | `controller.admin` | Halaman admin | `AdminDashboardController.java`, `UsersController.java`, `CollectionManagementController.java`, `BookFormController.java` |
 | `controller.member` | Dashboard anggota dan rak baca | `MemberDashboardController.java`, `MyShelfController.java` |
 | `controller.catalog` | Katalog dan detail buku | `CatalogController.java`, `BookDetailController.java` |
