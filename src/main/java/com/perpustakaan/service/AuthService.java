@@ -6,6 +6,7 @@ import com.perpustakaan.exception.ValidationException;
 import com.perpustakaan.model.Role;
 import com.perpustakaan.model.User;
 import com.perpustakaan.repository.UserRepository;
+import com.perpustakaan.security.AccessControl;
 import com.perpustakaan.security.PasswordHasher;
 import com.perpustakaan.util.AppLogger;
 import com.perpustakaan.util.ValidationUtil;
@@ -88,6 +89,56 @@ public class AuthService {
         user.setPasswordHash(null);
         AppLogger.info("Registrasi anggota baru: " + user.getEmail());
         return user;
+    }
+
+    /**
+     * Memperbarui profil akun sendiri: nama, email, dan opsional password.
+     * Role tidak dapat diubah lewat jalur ini.
+     */
+    public User updateProfile(User actor, ProfileUpdateData data) {
+        AccessControl.requireAuthenticated(actor);
+        String displayName = ValidationUtil.required(data.displayName(), "displayName", "Nama lengkap", 100);
+        ValidationUtil.email(data.email(), "email");
+        String email = data.email().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.emailExists(email, actor.getIdUser())) {
+            throw new ValidationException("email", "Email sudah terdaftar.");
+        }
+
+        String newHash = null;
+        if (!ValidationUtil.isBlank(data.newPassword())) {
+            if (ValidationUtil.isBlank(data.currentPassword())) {
+                throw new ValidationException("currentPassword", "Password lama wajib diisi.");
+            }
+            ValidationUtil.password(data.newPassword(), "newPassword");
+            ValidationUtil.passwordConfirmation(data.newPassword(), data.confirmPassword(), "confirmPassword");
+            User stored = userRepository.findForAuth(actor.getEmail());
+            if (stored == null || !passwordHasher.verify(data.currentPassword(), stored.getPasswordHash())) {
+                throw new ValidationException("currentPassword", "Password lama tidak sesuai.");
+            }
+            newHash = passwordHasher.hash(data.newPassword());
+        }
+
+        String passwordHash = newHash;
+        User updated = transactionManager.execute(connection -> {
+            User current = userRepository.findById(actor.getIdUser());
+            if (current == null) {
+                throw new AppException("Pengguna tidak ditemukan.");
+            }
+            current.setEmail(email);
+            current.setNamaLengkap(displayName);
+            userRepository.update(connection, current);
+            if (passwordHash != null) {
+                userRepository.updatePassword(connection, current.getIdUser(), passwordHash);
+            }
+            return current;
+        });
+        updated.setPasswordHash(null);
+        AppLogger.info("Profil pengguna " + updated.getEmail() + " diperbarui.");
+        return updated;
+    }
+
+    public record ProfileUpdateData(String displayName, String email, String currentPassword,
+                                    String newPassword, String confirmPassword) {
     }
 
     public record RegisterRequest(String email, String displayName, String password,

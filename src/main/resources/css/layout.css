@@ -126,9 +126,9 @@
 }
 
 .avatar {
-    -fx-background-color: #7C3AED;
+    -fx-background-color: #EDE9FE;
     -fx-background-radius: 99;
-    -fx-text-fill: #FFFFFF;
+    -fx-text-fill: #1E1B4B;
     -fx-font-size: 13.5px;
     -fx-font-weight: bold;
     -fx-alignment: CENTER;
@@ -136,6 +136,16 @@
     -fx-min-height: 32;
     -fx-pref-width: 32;
     -fx-pref-height: 32;
+}
+
+.avatar-button {
+    -fx-padding: 0;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+}
+
+.avatar-button:hover {
+    -fx-background-color: #DDD6FE;
 }
 
 .user-name {

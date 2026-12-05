@@ -12,12 +12,17 @@ import com.perpustakaan.security.PasswordHasher;
 import com.perpustakaan.util.AppLogger;
 import com.perpustakaan.util.ValidationUtil;
 
+import java.security.SecureRandom;
 import java.util.Locale;
 
 /**
  * Operasi admin untuk mengelola pengguna.
  */
 public class UserService {
+
+    private static final char[] TEMP_PASSWORD_CHARS =
+            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789".toCharArray();
+    private static final SecureRandom RANDOM = new SecureRandom();
 
     private final UserRepository userRepository;
     private final TransactionManager transactionManager;
@@ -96,6 +101,30 @@ public class UserService {
         existing.setPasswordHash(null);
         AppLogger.info("Admin " + actor.getEmail() + " memperbarui pengguna " + existing.getEmail());
         return existing;
+    }
+
+    /**
+     * Reset password menjadi password sementara acak yang dikembalikan sekali ke pemanggil.
+     * Password plaintext tidak pernah ditulis ke log.
+     */
+    public String resetPassword(User actor, String idUser) {
+        AccessControl.requireAdmin(actor);
+        User existing = userRepository.findById(idUser);
+        if (existing == null) {
+            throw new AppException("Pengguna tidak ditemukan.");
+        }
+        StringBuilder generated = new StringBuilder(12);
+        for (int i = 0; i < 12; i++) {
+            generated.append(TEMP_PASSWORD_CHARS[RANDOM.nextInt(TEMP_PASSWORD_CHARS.length)]);
+        }
+        String temporaryPassword = generated.toString();
+        String newHash = passwordHasher.hash(temporaryPassword);
+        transactionManager.execute(connection -> {
+            userRepository.updatePassword(connection, idUser, newHash);
+            return null;
+        });
+        AppLogger.info("Admin " + actor.getEmail() + " mereset password pengguna " + existing.getEmail());
+        return temporaryPassword;
     }
 
     public void setActive(User actor, String idUser, boolean active) {

@@ -19,7 +19,7 @@
                    prefWidth="250"/>
         <ComboBox fx:id="categoryCombo" styleClass="combo-box" prefWidth="155"/>
         <ComboBox fx:id="sortCombo" styleClass="combo-box" prefWidth="130"/>
-        <Button fx:id="resetButton" text="Reset" styleClass="btn-ghost"/>
+        <Button fx:id="resetButton" text="Reset" styleClass="btn-ghost" onAction="#handleReset"/>
         <Region HBox.hgrow="ALWAYS"/>
         <Label fx:id="resultLabel" text="0 buku ditemukan" styleClass="muted"/>
     </HBox>

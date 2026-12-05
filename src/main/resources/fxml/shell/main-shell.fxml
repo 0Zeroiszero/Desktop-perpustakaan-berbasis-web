@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -69,7 +70,12 @@
             </VBox>
             <Region HBox.hgrow="ALWAYS"/>
             <HBox styleClass="user-chip" alignment="CENTER_LEFT" spacing="10">
-                <Label fx:id="avatarLabel" text="AP" styleClass="avatar"/>
+                <Button fx:id="avatarButton" text="AP" styleClass="avatar avatar-button"
+                        onAction="#handleEditProfile">
+                    <tooltip>
+                        <Tooltip text="Edit profil saya"/>
+                    </tooltip>
+                </Button>
                 <VBox spacing="0">
                     <Label fx:id="userNameLabel" text="Admin Pustaka" styleClass="user-name"/>
                     <Label fx:id="userRoleLabel" text="Admin" styleClass="user-role role-admin"/>

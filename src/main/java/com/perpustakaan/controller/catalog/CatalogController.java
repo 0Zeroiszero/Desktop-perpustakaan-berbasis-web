@@ -41,16 +41,34 @@ public class CatalogController extends BaseController {
     private final PauseTransition searchDelay = new PauseTransition(Duration.millis(300));
     private int currentPage = 1;
     private boolean categoriesLoaded;
+    private boolean resetting;
+    private long loadVersion;
 
     @FXML
     private void initialize() {
         sortCombo.getItems().setAll("Terbaru", "Judul A-Z", "Tahun terbaru", "Penulis A-Z");
         sortCombo.getSelectionModel().selectFirst();
         resetButton.setGraphic(Icons.icon(Icons.CLOSE, 14));
-        searchDelay.setOnFinished(event -> load(1));
-        searchField.textProperty().addListener((observable, oldValue, newValue) -> searchDelay.playFromStart());
-        categoryCombo.valueProperty().addListener((observable, oldValue, newValue) -> load(1));
-        sortCombo.valueProperty().addListener((observable, oldValue, newValue) -> load(1));
+        searchDelay.setOnFinished(event -> {
+            if (!resetting) {
+                load(1);
+            }
+        });
+        searchField.textProperty().addListener((observable, oldValue, newValue) -> {
+            if (!resetting) {
+                searchDelay.playFromStart();
+            }
+        });
+        categoryCombo.valueProperty().addListener((observable, oldValue, newValue) -> {
+            if (!resetting) {
+                load(1);
+            }
+        });
+        sortCombo.valueProperty().addListener((observable, oldValue, newValue) -> {
+            if (!resetting) {
+                load(1);
+            }
+        });
     }
 
     @Override
@@ -91,10 +109,15 @@ public class CatalogController extends BaseController {
     }
 
     private void load(int page) {
+        long version = ++loadVersion;
         currentPage = Math.max(1, page);
         runAsync(() -> app.getEbookService().listCatalog(currentUser(), searchField.getText(),
-                selectedGenreId(), selectedSort(), currentPage, app.getConfig().getCatalogPageSize()),
-                this::applyResult);
+                        selectedGenreId(), selectedSort(), currentPage, app.getConfig().getCatalogPageSize()),
+                result -> {
+                    if (version == loadVersion) {
+                        applyResult(result);
+                    }
+                });
     }
 
     private void applyResult(PageResult<BookListItem> result) {
@@ -141,11 +164,14 @@ public class CatalogController extends BaseController {
 
     @FXML
     private void handleReset() {
+        resetting = true;
+        searchDelay.stop();
         searchField.clear();
         if (!categoryCombo.getItems().isEmpty()) {
             categoryCombo.getSelectionModel().selectFirst();
         }
         sortCombo.getSelectionModel().selectFirst();
+        resetting = false;
         load(1);
     }
 }

@@ -4,6 +4,7 @@ import com.perpustakaan.controller.BaseController;
 import com.perpustakaan.model.Role;
 import com.perpustakaan.model.User;
 import com.perpustakaan.util.AppLogger;
+import com.perpustakaan.view.FormDialogUtil;
 import com.perpustakaan.view.Icons;
 import com.perpustakaan.view.NavigationContext;
 import com.perpustakaan.view.RootNavigator;
@@ -40,7 +41,7 @@ public class MainShellController extends BaseController {
     @FXML private Label busyLabel;
     @FXML private Label pageTitle;
     @FXML private Label pageSubtitle;
-    @FXML private Label avatarLabel;
+    @FXML private Button avatarButton;
     @FXML private Label userNameLabel;
     @FXML private Label userRoleLabel;
     @FXML private Button dashboardButton;
@@ -107,7 +108,7 @@ public class MainShellController extends BaseController {
         if (user == null) {
             return;
         }
-        avatarLabel.setText(user.getInisial());
+        avatarButton.setText(user.getInisial());
         userNameLabel.setText(user.getNamaLengkap());
         userRoleLabel.setText(user.getRole().displayName());
         userRoleLabel.getStyleClass().removeAll("role-admin", "role-member");
@@ -218,6 +219,27 @@ public class MainShellController extends BaseController {
     @FXML
     private void handleShelf() {
         navigateTo(Route.MY_SHELF, NavigationContext.empty());
+    }
+
+    @FXML
+    private void handleEditProfile() {
+        if (!session.isAuthenticated()) {
+            showToast("Silakan masuk terlebih dahulu.", ToastType.ERROR);
+            return;
+        }
+        User user = session.requireAuthenticated();
+        boolean saved = FormDialogUtil.show("/fxml/shell/self-profile.fxml", window(avatarButton),
+                "Profil Saya", 700, 480,
+                controller -> {
+                    SelfProfileController self = (SelfProfileController) controller;
+                    self.configure(user);
+                },
+                controller -> ((SelfProfileController) controller).save(),
+                controller -> ((SelfProfileController) controller).saveDisabledProperty());
+        if (saved) {
+            refreshUserChip();
+            showToast("Profil berhasil diperbarui.", ToastType.SUCCESS);
+        }
     }
 
     @FXML
